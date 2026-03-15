@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Wellness & Productivity Hub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Wellness & Productivity Hub</div>
+    <nav>
+  <a href="{{ url_for('index') }}">Dashboard</a>
+  <a href="{{ url_for('tasks_page') }}">Tasks</a>
+  <a href="{{ url_for('mood_page') }}">Mood</a>
+  <a href="{{ url_for('learning_page') }}">Learning</a>
+</nav>
+
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <small>Built by Abhishek — DBMS Project</small>
+  </footer>
+
+  <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

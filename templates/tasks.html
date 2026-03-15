@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Tasks</h2>
+
+<section class="form-row">
+  <h3>Add Task</h3>
+
+  <form id="task-form">
+    <input type="text" id="title" placeholder="Title" required />
+
+    <input type="date" id="deadline" />
+
+    <select id="priority">
+      <option value="low">Low</option>
+      <option value="medium" selected>Medium</option>
+      <option value="high">High</option>
+    </select>
+
+    <textarea id="description" placeholder="Description"></textarea>
+
+    <button type="submit">Add</button>
+  </form>
+</section>
+
+<section>
+  <h3>Your Tasks</h3>
+  <ul id="tasks-list"></ul>
+</section>
+
+<script>
+  const USER_ID = 1;
+
+  // Load all tasks
+  async function loadTasks() {
+    const res = await fetch(`/users/${USER_ID}/tasks`);
+    const tasks = await res.json();
+
+    const list = document.getElementById("tasks-list");
+
+    list.innerHTML =
+      tasks
+        .map(
+          (t) => `
+        <li>
+          <strong>${t.title}</strong>
+           — ${t.priority || ""} 
+           — ${t.status || ""}
+          <div>${t.description || ""}</div>
+          <button onclick="updateStatus(${t.task_id}, 'completed')">
+            Mark Completed
+          </button>
+        </li>
+      `
+        )
+        .join("") || "<li>No tasks</li>";
+  }
+
+  // Add task
+  async function addTask(e) {
+    e.preventDefault();
+
+    const payload = {
+      user_id: USER_ID,
+      title: document.getElementById("title").value,
+      description: document.getElementById("description").value,
+      due_date: document.getElementById("deadline").value,
+      priority: document.getElementById("priority").value,
+      status: "pending",
+    };
+
+    await fetch(`/add_task`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    document.getElementById("task-form").reset();
+    loadTasks();
+  }
+
+  // Update task status
+  async function updateStatus(id, status) {
+    await fetch(`/update_task/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    loadTasks();
+  }
+
+  // 🟢 IMPORTANT — Event Listener (This fixed your issue)
+  document.getElementById("task-form").addEventListener("submit", addTask);
+
+  // Load tasks on page load
+  loadTasks();
+</script>
+
+{% endblock %}

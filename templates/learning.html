@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Learning Progress</h2>
+
+<section class="form-row">
+  <h3>Add Learning Activity</h3>
+
+  <form id="learning-form">
+    <input type="text" id="topic" placeholder="Topic" required />
+
+    <input type="number" id="progress" placeholder="Progress %" min="0" max="100" required />
+
+    <input type="date" id="date" required />
+
+    <button type="submit">Add</button>
+  </form>
+</section>
+
+<section>
+  <h3>Your Learning Records</h3>
+  <ul id="learning-list"></ul>
+</section>
+
+<script>
+  const USER_ID = 1;
+
+  // Load learning records
+  async function loadLearning() {
+    const res = await fetch(`/users/${USER_ID}/learning`);
+    const data = await res.json();
+
+    const box = document.getElementById("learning-list");
+
+    box.innerHTML =
+      data
+        .map(
+          (l) => `
+      <li>
+        <strong>${l.topic}</strong> — ${l.progress}% completed
+        <div>Date: ${l.date}</div>
+      </li>
+      `
+        )
+        .join("") || "<li>No learning progress added.</li>";
+  }
+
+  // Add learning record
+  async function addLearning(e) {
+    e.preventDefault();
+
+    const payload = {
+      user_id: USER_ID,
+      topic: document.getElementById("topic").value,
+      progress: document.getElementById("progress").value,
+      date: document.getElementById("date").value,
+    };
+
+    await fetch(`/log_learning`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    document.getElementById("learning-form").reset();
+
+    loadLearning();
+  }
+
+  document.getElementById("learning-form").addEventListener("submit", addLearning);
+
+  loadLearning();
+</script>
+
+{% endblock %}

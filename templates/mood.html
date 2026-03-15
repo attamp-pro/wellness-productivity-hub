@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Mood Tracker</h2>
+
+<section class="form-row">
+  <h3>Log Your Mood</h3>
+
+  <form id="mood-form">
+    <input type="date" id="date" required />
+
+    <select id="mood_level">
+      <option value="1">1 - Very Bad</option>
+      <option value="2">2 - Bad</option>
+      <option value="3" selected>3 - Neutral</option>
+      <option value="4">4 - Good</option>
+      <option value="5">5 - Very Good</option>
+    </select>
+
+    <textarea id="notes" placeholder="Notes (optional)"></textarea>
+
+    <button type="submit">Log Mood</button>
+  </form>
+</section>
+
+<section>
+  <h3>Your Mood Logs</h3>
+  <ul id="mood-list"></ul>
+</section>
+
+<script>
+  const USER_ID = 1;
+
+  // Load mood logs
+  async function loadMood() {
+    const res = await fetch(`/users/${USER_ID}/mood`);
+    const data = await res.json();
+
+    const box = document.getElementById("mood-list");
+
+    box.innerHTML =
+      data
+        .map(
+          (m) => `
+      <li>
+        <strong>${m.date}</strong> — Mood: ${m.mood_level}/5
+        <div>${m.notes || ""}</div>
+      </li>
+      `
+        )
+        .join("") || "<li>No mood logs yet.</li>";
+  }
+
+  // Add mood log
+  async function addMood(e) {
+    e.preventDefault();
+
+    const payload = {
+      user_id: USER_ID,
+      date: document.getElementById("date").value,
+      mood_level: document.getElementById("mood_level").value,
+      notes: document.getElementById("notes").value,
+    };
+
+    await fetch(`/log_mood`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+
+    document.getElementById("mood-form").reset();
+    loadMood();
+  }
+
+  document.getElementById("mood-form").addEventListener("submit", addMood);
+
+  loadMood();
+</script>
+
+{% endblock %}

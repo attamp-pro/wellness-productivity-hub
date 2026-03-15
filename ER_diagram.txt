@@ -1,0 +1,10 @@
+Entities:
+1. User(user_id PK, name, email, password)
+2. Task(task_id PK, user_id FK, title, description, due_date, priority, status)
+3. Mood(mood_id PK, user_id FK, date, mood_level, notes)
+4. Learning(learning_id PK, user_id FK, topic, progress, date)
+
+Relationships:
+User 1 --- M Task
+User 1 --- M Mood
+User 1 --- M Learning

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Dashboard</h2>
+
+<div class="grid">
+
+  <div class="card">
+    <h3>Total Tasks</h3>
+    <h1 id="total-tasks">0</h1>
+    <button onclick="location.href='/tasks'">View Tasks</button>
+  </div>
+
+  <div class="card">
+    <h3>Average Mood</h3>
+    <h1 id="avg-mood">0</h1>
+    <button onclick="location.href='/mood'">Track Mood</button>
+  </div>
+
+  <div class="card">
+    <h3>Learning Progress</h3>
+    <h1 id="avg-learning">0%</h1>
+    <button onclick="location.href='/learning'">Learning</button>
+  </div>
+
+</div>
+
+<script>
+const USER_ID = 1;
+
+// Load Dashboard Stats
+async function loadDashboardStats() {
+
+  // Total Tasks
+  let res1 = await fetch(`/stats/total_tasks/${USER_ID}`);
+  let t = await res1.json();
+  document.getElementById("total-tasks").innerText = t.total;
+
+  // Average Mood
+  let res2 = await fetch(`/stats/avg_mood/${USER_ID}`);
+  let m = await res2.json();
+  document.getElementById("avg-mood").innerText = m.avg;
+
+  // Average Learning
+  let res3 = await fetch(`/stats/avg_learning/${USER_ID}`);
+  let l = await res3.json();
+  document.getElementById("avg-learning").innerText = l.avg + "%";
+}
+
+loadDashboardStats();
+</script>
+
+{% endblock %}
